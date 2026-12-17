@@ -99,3 +99,4 @@ code{font-size:16px;letter-spacing:.03em;font-weight:700}
 .pass-field{position:relative}
 .pass-field input#password{padding-right:64px}
 #showPass{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-height:42px;padding:0 10px;font-size:14px;color:#274974}
+html:has(#projector.expanded),body:has(#projector.expanded){overflow:hidden}
