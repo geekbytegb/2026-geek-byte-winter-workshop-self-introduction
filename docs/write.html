@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/nanum-pen-script-korean.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/jua-korean.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=4">
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=5" defer></script>
 </head>
 <body data-role="input">
 <header>
@@ -41,16 +41,12 @@
         <h2>내 한마디</h2>
         <label for="name">내 이름</label>
         <select id="name"><option value="">본인 이름을 선택하세요</option></select>
-        <form id="unlock" hidden>
-          <label for="code">수정 코드</label>
-          <input id="code" placeholder="처음 제출했을 때 받은 코드" required autocomplete="off" maxlength="22">
-          <button class="primary">내 글 불러오기</button>
-        </form>
         <form id="entry" hidden>
           <label for="line">나를 한마디로 표현하면?</label>
           <textarea rows="3" id="line" maxlength="60" required placeholder="예) 궁금한 건 꼭 만들어 보는 사람"></textarea>
           <div class="note"><span>이름과 함께 스크린에 나와요.</span><output id="count">0 / 60</output></div>
           <button class="primary" id="save">제출하기</button>
+          <button type="button" id="remove" hidden>내 글 삭제</button>
         </form>
       </section>
       <section id="receipt" hidden>
@@ -58,8 +54,6 @@
         <h2>저장했어요!</h2>
         <p class="hand" id="sent"></p>
         <button id="edit" class="primary">내 글 수정하기</button>
-        <p class="help">다른 기기에서 수정하려면 이 코드를 보관하세요.</p>
-        <code id="key"></code>
       </section>
       <p role="status" id="message" hidden></p>
     </div>

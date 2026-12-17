@@ -65,7 +65,7 @@ function winter_(q) {
   if (q.action === 'login') q.action = role === 'screen' ? 'list' : 'names';
   requireRole_(role, q.action === 'list' ? 'screen' : 'input');
   if (q.action === 'names') return { token, names:WINTER_NAMES };
-  if (!['list','read','save'].includes(q.action)) fail_('INVALID','잘못된 요청입니다.');
+  if (!['list','read','save','delete'].includes(q.action)) fail_('INVALID','잘못된 요청입니다.');
   if (role === 'input' && !WINTER_NAMES.includes(q.name)) fail_('INVALID','명단에서 본인 이름을 선택해 주세요.');
   return withLock_(() => {
     const sheet = winterSheet_();
@@ -74,18 +74,18 @@ function winter_(q) {
       .sort((a,b)=>a[0]-b[0]).map(([order,name,line])=>({order,name,line:String(line)})), total:WINTER_NAMES.length };
     const index = rows.findIndex(r=>r[1]===q.name);
     const row = rows[index];
-    const valid = typeof q.key === 'string' && /^[A-F0-9]{16}$/.test(q.key);
-    const sig = valid ? signature_('winter|' + q.name + '|' + q.key) : '';
-    if (row && (!valid || !same_(sig,String(row[5]))))
-      fail_('LOCKED','이미 제출한 이름입니다. 처음 작성한 기기를 사용하거나 수정 코드를 입력해 주세요.');
+    if (q.action === 'delete') {
+      if (row) sheet.deleteRow(index + 2);
+      SpreadsheetApp.flush();
+      return {deleted:!!row};
+    }
     if (q.action === 'read') return row ? {line:String(row[2]), order:row[0]} : {line:'', order:0};
-    if (!valid) fail_('INVALID','수정 코드를 확인해 주세요.');
     const line = field_(q.line,60,true);
     const now = new Date();
     const order = row ? row[0] : 1 + Math.max(0,...rows.map(r=>Number(r[0])||0));
     const target = index < 0 ? sheet.getLastRow()+1 : index+2;
     sheet.getRange(target,3).setNumberFormat('@');
-    sheet.getRange(target,1,1,6).setValues([[order,q.name,sheetText_(line),row ? row[3] : now,now,sig]]);
+    sheet.getRange(target,1,1,5).setValues([[order,q.name,sheetText_(line),row ? row[3] : now,now]]);
     SpreadsheetApp.flush();
     return {order,line};
   });

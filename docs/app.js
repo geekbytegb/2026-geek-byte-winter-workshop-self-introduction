@@ -1,8 +1,8 @@
 'use strict';
-const endpoint = 'https://script.google.com/macros/s/AKfycbwewS_TI15BHNsVhjOmstCIwVxDV_zbKviftLEBBAhAG-ENMaa-6yxyk_wif8JD4_hr3w/exec';
+const endpoint = 'https://script.google.com/macros/s/AKfycbwktw7-Kxzks0UjsrG93ZwEjWeqpwbiDVceTNUdMvHLd73G_l9vsDuKb_qUJ6k1uR2QBA/exec';
 const $ = id => document.getElementById(id);
 const role = document.body.dataset.role;
-let token = '', editKey = '', items = [], current = 0, ticker, poll;
+let token = '', items = [], current = 0, ticker, poll;
 const message = text => {
   $('message').textContent = text;
   $('message').hidden = !text;
@@ -74,48 +74,45 @@ $('login').onsubmit = event => {
   });
 };
 
-const storageKey = () => 'gb-winter26-edit-' + $('name').selectedIndex;
-function remember() {
-  try { localStorage.setItem(storageKey(),editKey); } catch {}
-}
-function createKey() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
-}
 function showEntry(line,order) {
-  $('unlock').hidden = $('receipt').hidden = true;
+  $('remove').hidden = !order;
+  $('receipt').hidden = true;
   $('writer').hidden = $('entry').hidden = false;
   $('line').value = line;
   $('line').oninput();
   $('save').textContent = order ? '수정 저장하기' : '제출하기';
 }
-async function loadEntry(key) {
+async function loadEntry() {
   const name = $('name').value;
-  $('entry').hidden = $('unlock').hidden = true;
+  $('entry').hidden = true;
   message('');
   if (!name) return;
   $('name').disabled = true;
   message('내 글을 확인하고 있어요…');
   try {
-    const data = await request('read',{name,key});
-    editKey = data.order ? key : createKey();
-    if (data.order) remember();
+    const data = await request('read',{name});
     message('');
     showEntry(data.line,data.order);
   } catch (err) {
-    $('unlock').hidden = err.code !== 'LOCKED';
     message(err.message);
-    if (err.code !== 'LOCKED') $('name').value = '';
+    $('name').value = '';
   } finally { $('name').disabled = false; }
 }
-$('name').onchange = () => {
-  $('code').value = '';
-  let key;
-  try { key = localStorage.getItem(storageKey()); } catch {}
-  loadEntry(key);
-};
-$('unlock').onsubmit = e => {
-  e.preventDefault();
-  loadEntry($('code').value.replace(/[\s-]/g,'').toUpperCase());
+$('name').onchange = loadEntry;
+$('remove').onclick = async () => {
+  const name = $('name').value;
+  if (!confirm(name + '님의 한마디를 삭제할까요?')) return;
+  await busy($('remove'),async()=>{
+    $('name').disabled = $('save').disabled = $('line').disabled = true;
+    try {
+      await request('delete',{name});
+      showEntry('',0);
+      message('삭제했습니다.');
+    } finally {
+      $('name').disabled = $('line').disabled = false;
+      $('line').oninput();
+    }
+  });
 };
 $('line').oninput = () => {
   $('count').textContent = $('line').value.length + ' / 60';
@@ -127,22 +124,15 @@ $('entry').onsubmit = event => {
   if (!line || !name) return;
   busy($('save'),async()=>{
     $('name').disabled = $('line').disabled = true;
-    remember();
+    $('remove').disabled = true;
     try {
-      const data = await request('save',{name,line,key:editKey});
+      const data = await request('save',{name,line});
       $('writer').hidden = true;
       $('receipt').hidden = false;
       $('position').textContent = name + ' · ' + data.order + '번째 소개';
       $('sent').textContent = data.line;
-      $('key').textContent = editKey.match(/.{4}/g).join('-');
       $('edit').onclick = () => showEntry(data.line,data.order);
-    } catch (err) {
-      if (err.code === 'LOCKED') {
-        $('entry').hidden = true;
-        $('unlock').hidden = false;
-      }
-      throw err;
-    } finally { $('name').disabled = $('line').disabled = false; }
+    } finally { $('remove').disabled = $('name').disabled = $('line').disabled = false; }
   });
 };
 

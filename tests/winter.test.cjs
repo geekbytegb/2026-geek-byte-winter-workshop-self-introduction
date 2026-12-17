@@ -21,6 +21,7 @@ function backend() {
     sheetText_:v=>/^[=+@'-]/.test(v)?"'"+v:v,
     SpreadsheetApp:{flush(){}},
     book_:()=>({getSheetByName:()=>({
+      deleteRow:n=>rows.splice(n-2,1),
       getLastRow:()=>rows.length+1,
       getRange:n=>({getValues:()=>rows,setNumberFormat(){},setValues:values=>{rows[n-2]=values[0]}})
     })})
@@ -33,24 +34,28 @@ function backend() {
   return {input,login,list,rows,secrets};
 }
 
-test('roles, roster, key ownership and revocation',()=>{
+test('roles, roster, name selection and revocation',()=>{
   const {input,login,list,secrets}=backend();
   assert.throws(()=>login('screen','member'),/PASSWORD/);
   assert.throws(()=>input({action:'list'}),/AUTH/);
   assert.throws(()=>input({action:'list',role:'screen'}),/AUTH/);
   assert.throws(()=>input({action:'read',name:'guest'}),/INVALID/);
-  const q={action:'save',name:'가',line:'test',key:'1234567890ABCDEF'};
+  const q={action:'save',name:'가',line:'test'};
   for(const line of ['  ','a'.repeat(61)])assert.throws(()=>input({...q,line}),/INVALID/);
   input(q);
-  for(const action of ['read','save'])assert.throws(()=>input({...q,action,key:'ABCDEF1234567890'}),/LOCKED/);
   assert.equal(input({...q,action:'read'}).line,'test');
+  const fresh = login('input','member');
+  input({...q,token:fresh,line:'edited'});
+  assert.equal(list()[0].line,'edited');
+  assert.equal(input({action:'delete',name:q.name,token:fresh}).deleted,true);
+  assert.equal(input({action:'delete',name:q.name,token:fresh}).deleted,false);
   secrets.WINTER_INPUT_PASSWORD='changed';
   assert.throws(()=>input({action:'names'}),/AUTH/);
-  assert.equal(list().length,1);
+  assert.equal(list().length,0);
 });
 test('first submission fixes sequence and time, even if rows are re-sorted',()=>{
   const {rows,input,list}=backend();
-  const q={action:'save',name:'나',line:'first',key:'1234567890ABCDEF'};
+  const q={action:'save',name:'나',line:'first'};
   input(q);
   const first=rows[0][3];
   input({...q,name:'가',line:'second'});
