@@ -2,7 +2,7 @@
 const endpoint = 'https://script.google.com/macros/s/AKfycbwewS_TI15BHNsVhjOmstCIwVxDV_zbKviftLEBBAhAG-ENMaa-6yxyk_wif8JD4_hr3w/exec';
 const $ = id => document.getElementById(id);
 const role = document.body.dataset.role;
-let token = '', editKey = '', items = [], current = 0, ticker, poll, hideTimer;
+let token = '', editKey = '', items = [], current = 0, ticker, poll;
 const message = text => {
   $('message').textContent = text;
   $('message').hidden = !text;
@@ -21,6 +21,9 @@ async function request(action, fields = {}) {
     throw new Error('서버 응답을 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
   }
   if (!response.ok) {
+    if (response.code === 'PASSWORD' && role === 'input') {
+      throw new Error('워크숍 참가자용 비밀번호가 맞는지 확인해 주세요. 영문 대소문자를 구분합니다.');
+    }
     if (response.code === 'AUTH') location.reload();
     throw Object.assign(new Error(response.message), {code:response.code});
   }
@@ -41,10 +44,19 @@ async function busy(button, job) {
 }
 
 $('exit').onclick = () => location.reload();
+function revealPassword(visible) {
+  $('password').type = visible ? 'text' : 'password';
+  $('showPass').textContent = visible ? '숨기기' : '보기';
+}
+if ($('showPass')) $('showPass').onclick = () => revealPassword($('password').type === 'password');
 $('login').onsubmit = event => {
   event.preventDefault();
-  busy($('login').querySelector('button'),async()=>{
-    const result = await request('login',{password:$('password').value});
+  busy($('login').querySelector('.primary'),async()=>{
+    if ($('showPass')) revealPassword(false);
+    const value = $('password').value;
+    const password = role === 'input' ? value.trim() : value;
+    if (!password) throw new Error('비밀번호를 입력해 주세요.');
+    const result = await request('login',{password});
     token = result.token;
     $('password').value = '';
     $('login').hidden = true;
@@ -165,8 +177,8 @@ function draw() {
   $('waiting').hidden = !!item;
   $('slide').hidden = !item;
   $('number').textContent = item ? String(current+1).padStart(2,'0') + '  /  ' + String(items.length).padStart(2,'0') : '';
-  $('prev').disabled = $('back').disabled = !current;
-  $('next').disabled = $('forward').disabled = current >= items.length - 1;
+  $('prev').disabled = !current;
+  $('next').disabled = current >= items.length - 1;
   if (item) {
     $('queue').selectedIndex = current;
     $('who').textContent = item.name;
@@ -181,8 +193,8 @@ function moveTo(index) {
   current = index;
   draw();
 }
-$('prev').onclick = $('back').onclick = () => moveTo(current-1);
-$('next').onclick = $('forward').onclick = () => moveTo(current+1);
+$('prev').onclick = () => moveTo(current-1);
+$('next').onclick = () => moveTo(current+1);
 $('queue').onchange = () => moveTo($('queue').selectedIndex);
 $('auto').onchange = () => {
   clearInterval(ticker);
@@ -190,25 +202,21 @@ $('auto').onchange = () => {
 };
 
 const projector = $('projector');
-function reveal() {
-  projector.classList.add('active');
-  clearTimeout(hideTimer);
-  hideTimer = setTimeout(()=>projector.classList.remove('active'),2200);
-}
 function closeStage() {
   if (document.fullscreenElement) document.exitFullscreen();
-  projector.classList.remove('expanded','active');
+  projector.classList.remove('expanded');
 }
 $('open').onclick = async()=>{
   projector.classList.add('expanded');
   try { await projector.requestFullscreen(); }
-  catch { reveal(); }
+  catch { /* Keep the tab-filling layout if native fullscreen is unavailable. */ }
   $('open').blur();
 };
-$('close').onclick = closeStage;
-projector.onpointermove = projector.onclick = reveal;
+projector.ondblclick = () => {
+  if (projector.classList.contains('expanded')) closeStage();
+};
 document.onfullscreenchange = () => {
-  if (!document.fullscreenElement) projector.classList.remove('expanded','active');
+  if (!document.fullscreenElement) projector.classList.remove('expanded');
 };
 document.onkeydown = event=>{
   if ($('host').hidden) return;

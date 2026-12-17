@@ -11,8 +11,8 @@
 <link rel="icon" href="assets/workshop.png">
 <link rel="preload" href="assets/nanum-pen-script-korean.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/jua-korean.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="app.js?v=3" defer></script>
 </head>
 <body data-role="screen">
 <header>
@@ -70,7 +70,6 @@
         <div id="slide" hidden><strong id="who"></strong><div id="words" class="hand"></div></div>
         <span id="number"></span>
       </div>
-      <div class="overlay"><button id="back" aria-label="이전 소개">←</button><button id="forward" aria-label="다음 소개">→</button><button id="close">화면 닫기</button></div>
     </div>
     <div class="controls">
       <button id="prev" aria-label="이전">←</button>
@@ -79,7 +78,7 @@
       <label class="auto"><input id="auto" type="checkbox"> 10초마다 넘기기</label>
       <button id="open" class="primary">스크린 띄우기 &nbsp; ⛶</button>
     </div>
-    <p id="hint">최초 제출 순서로 표시됩니다. 방향키로 이동하고 Esc로 전체 화면을 닫으세요.</p>
+    <p id="hint">최초 제출 순서로 표시됩니다. 방향키로 이동하고 Esc 또는 더블클릭으로 전체 화면을 닫으세요.</p>
   </section>
 </main>
 <noscript>브라우저의 자바스크립트를 켜 주세요.</noscript>
