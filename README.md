@@ -1,6 +1,6 @@
-# Geek Byte Winter ’26 한마디 소개
+# 2026 Geek Byte Winter Workshop · Self-Introduction
 
-[참가자 작성](https://geekbytegb.github.io/intro/write.html) · [진행자 스크린](https://geekbytegb.github.io/intro/) · [작성 QR 코드](docs/assets/write-qr.png)
+[참가자 작성](https://geekbytegb.github.io/2026-geek-byte-winter-workshop-self-introduction/write.html) · [진행자 스크린](https://geekbytegb.github.io/2026-geek-byte-winter-workshop-self-introduction/) · [작성 QR 코드](docs/assets/write-qr.png)
 
 ### 현장 운영
 
