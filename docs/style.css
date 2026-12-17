@@ -1,3 +1,5 @@
+@font-face{font-family:Jua;src:url(assets/jua-korean.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jua;src:url(assets/jua-latin.woff2) format('woff2');unicode-range:U+0000-00FF;font-display:swap}
 @font-face{font-family:Pen;src:url(assets/nanum-pen-script-korean.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Pen;src:url(assets/nanum-pen-script-latin.woff2) format('woff2');unicode-range:U+0000-00FF;font-display:swap}
 *{box-sizing:border-box}
@@ -57,8 +59,10 @@ code{font-size:16px;letter-spacing:.03em;font-weight:700}
 #waiting p{font-size:5.3cqw;margin:0}
 #waiting img{width:15%;border-radius:.8cqw}
 #slide{position:absolute;inset:0;flex-direction:column;gap:1.1cqw}
-#who{font-size:2.55cqw;letter-spacing:.15em;line-height:1.25;padding-left:.15em}
-#words{width:77%;height:12.85cqw;line-height:1.02;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+#who{font:400 3.25cqw/1.12 Jua,sans-serif;letter-spacing:.09em;padding-left:.09em;text-shadow:0 .2cqw .55cqw #061d40b0}
+#name,#queue,#position{font:400 20px/1.2 Jua,sans-serif;letter-spacing:.02em}
+#name:has(option:checked[value=""]),#queue:disabled{font:inherit;letter-spacing:inherit}
+#words{width:77%;max-height:12.85cqw;line-height:1.02;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 #number{position:absolute;bottom:10%;right:3%;font:600 1.55cqw Arial;letter-spacing:.1em}
 .controls{gap:10px;margin-top:24px;flex-wrap:wrap}
 .controls select{width:auto;min-width:180px;flex:1;padding:12px}
